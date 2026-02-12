@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STLAF - CORPORATE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root { 
+            --dark-slate: #1A2634; 
+            --gold: #CCAA49; 
+            --deep-blue: #123765;
+            --white: #ffffff;
+            --cream-bg: #FFFDF0;
+        }
+
+        body { font-family: 'Source Serif Pro', serif; margin: 0; display: flex; background-color: var(--cream-bg); height: 100vh; color: var(--dark-slate); }
+        
+        /* Sidebar */
+        nav { width: 280px; background: var(--dark-slate); padding: 25px; display: flex; flex-direction: column; gap: 10px; box-shadow: 5px 0 15px rgba(0,0,0,0.2); }
+        nav button { background: rgba(204, 170, 73, 0.1); color: var(--gold); border: 1px solid var(--gold); padding: 12px; text-align: left; border-radius: 4px; cursor: pointer; font-family: inherit; transition: 0.3s; }
+        nav button.active-nav { background: var(--gold); color: var(--dark-slate); font-weight: bold; }
+
+        .main-view { flex: 1; overflow-y: auto; padding: 40px; }
+        
+        .law-logo-big { display: block; margin: 0 auto; width: 300px; height: auto; }
+        .lawyer-team { display: flex; justify-content: center; gap: 15px; font-size: 50px; margin: 20px 0; }
+
+        .card { background: #fff; padding: 30px; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border-left: 6px solid var(--gold); margin-bottom: 25px; }
+        .page-content { display: none; }
+        .show { display: block; }
+
+        /* Secondary Purpose Spacing Fix */
+        .purpose-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #eee; gap: 40px; }
+        .purpose-text { flex: 1; line-height: 1.6; font-size: 0.95rem; text-align: left; }
+
+        label { display: block; margin-top: 15px; font-weight: 700; color: var(--deep-blue); }
+        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; margin-top: 5px; }
+        
+        /* Legal Canvas - Fixed Spacing */
+        #legal-canvas { 
+            font-family: 'Times New Roman', Times, serif; font-size: 12pt !important; 
+            background: white; width: 7.5in; min-height: 12.5in; 
+            margin: 0 auto; padding: 1in; line-height: 1.5; 
+            color: black; outline: none; box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            text-align: justify; white-space: pre-wrap;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        td, th { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: var(--dark-slate); color: var(--gold); }
+
+        .btn-action { background: var(--deep-blue); color: white; border: none; padding: 12px 25px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        
+        /* Excel Table */
+        .excel-table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 10pt; }
+        .excel-table td { border: 1px solid black; padding: 5px; }
+        .excel-header { background: #d9d9d9; font-weight: bold; text-align: center; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div style="text-align:center; margin-bottom:20px; color:var(--gold); font-size:24px; font-weight:bold;">STLAF</div>
+    <button onclick="openPage('home', this)" class="active-nav">Dashboard</button>
+    <button onclick="openPage('info', this)">Client Info</button>
+    <button onclick="openPage('summary', this)">Client Summary</button>
+    <button onclick="openPage('legal', this)">Legal Editor</button>
+    <button onclick="openPage('tax', this)">Tax Calculator</button>
+    <button onclick="openPage('gis', this)">GIS (Excel)</button>
+</nav>
+
+<div class="main-view">
+    <div id="home" class="page-content show">
+        <header>
+            <img src="https://cdn-icons-png.flaticon.com/512/3437/3437315.png" alt="Law Logo" class="law-logo-big">
+            <h1 style="text-align:center; font-size:3rem; color:var(--dark-slate); margin:10px 0;">STLAF - CORPORATE</h1>
+            <p style="text-align:center; max-width:850px; margin:20px auto; line-height:1.8;">Our website simplifies the process of incorporating a corporation by guiding you through easy-to-complete forms and automatically generating professionally drafted legal documents. We help you understand and prepare the required filings while clearly outlining the tax implications set by government agencies. With a streamlined, step-by-step approach, you can confidently establish your corporation, stay compliant, and focus on growing your business—without unnecessary complexity or confusion.</p>
+            <div class="lawyer-team">👩‍💼 👩‍⚖️ 👩‍💻 👩‍🎓 👩‍🔬 👨‍💼 👨‍⚖️ 👨‍💻</div>
+        </header>
+    </div>
+
+    <div id="info" class="page-content">
+        <div class="card">
+            <h3>Company Classification</h3>
+            <label>Corporation Type</label>
+            <select id="mainType" onchange="updateSubtypes()">
+                <option value="Stock">Stock Corporation</option>
+                <option value="Non-stock">Non-stock Corporation</option>
+            </select>
+            <label>Subtype</label>
+            <select id="subType" onchange="checkIncLimit(); updateAll();"></select>
+        </div>
+        <div class="card">
+            <h3>Company Identity</h3>
+            <label>Corporation Name</label><input type="text" id="cName" oninput="updateAll()">
+            <label>Principal Address</label><textarea id="cAddr" oninput="updateAll()"></textarea>
+            <label>Primary Purpose</label><textarea id="pPurp" oninput="updateAll()"></textarea>
+            <label>Secondary Purposes (Left: Text | Right: Select)</label>
+            <div id="secPurposesContainer"></div>
+        </div>
+        <div class="card">
+            <h3>Capitalization</h3>
+            <label>Authorized Capital Stock (ACS)</label><input type="text" id="acs" oninput="formatCurrency(this); updateAll()">
+            <label>Subscribed Capital</label><input type="text" id="sub" oninput="formatCurrency(this); updateAll()">
+            <label>Paid-up Capital</label><input type="text" id="paid" oninput="formatCurrency(this); updateAll()">
+        </div>
+        <div id="inc-container">
+            <div class="card inc-box">
+                <h3>Incorporator / Officer Info</h3>
+                <label>Full Name</label><input type="text" class="inc-name" oninput="updateAll()">
+                <label>Gender</label><select class="inc-gen"><option>Female</option><option>Male</option></select>
+                <label>Address</label><input type="text" class="inc-addr" oninput="updateAll()">
+                <label>TIN</label><input type="text" class="inc-tin" oninput="updateAll()">
+                <label>Position</label>
+                <select class="inc-pos" onchange="updateAll()">
+                    <option>President</option><option>Treasurer</option><option selected>Corporate Secretary</option><option>Incorporator</option>
+                </select>
+                <label>Director</label><select class="inc-dir"><option>Yes</option><option>No</option></select>
+                <label>Shares Subscribed</label><input type="text" class="inc-shares" oninput="formatCurrency(this); updateAll()">
+            </div>
+        </div>
+        <button id="addIncBtn" class="btn-action" onclick="addInc()">+ Add Incorporator</button>
+    </div>
+
+    <div id="summary" class="page-content">
+        <div class="card">
+            <h2 style="color:var(--deep-blue)">Client Summary Report</h2>
+            <div id="summary-content"></div>
+        </div>
+    </div>
+
+    <div id="legal" class="page-content">
+        <div style="text-align:center; background:#444; padding:30px;">
+            <button class="btn-action" style="background:#27ae60;" onclick="downloadLegalPDF()">Download PDF (Legal Size 8.5x14)</button>
+            <div id="legal-canvas" contenteditable="true">
+REPUBLIC OF THE PHILIPPINES)
+QUEZON CITY                          ) S.S.
+
+<center><b>SECRETARY’S CERTIFICATE</b></center>
+
+I, <span id="sync-sec-name" style="text-decoration: underline;">[Secretary Name]</span>, of legal age, Filipino citizen, with office address at [Secretary Address], under oath, do hereby depose and state:
+
+1. That I am the duly elected Corporate Secretary of <b><span id="sync-comp-name">[Company Name]</span></b>, a corporation duly organized and existing under the laws of the Philippines, with principal office address at <span id="sync-comp-addr">[Address]</span>;
+
+2. That as Corporate Secretary, I am the custodian of the corporate records of the Corporation;
+
+3. That during the Special Meeting of the Board of Directors held on June 9, 2025, at which meeting a valid quorum was present, the following resolutions were unanimously approved:
+
+“RESOLVED, AS IT IS HEREBY RESOLVED, that the Corporation shall proceed with its registration with the Bureau of Internal Revenue (BIR) and the Securities and Exchange Commission (SEC);
+
+RESOLVED FURTHER, that the Corporation authorizes <b>SADSAD TAMESIS LEGAL AND ACCOUNTANCY FIRM</b> and its authorized representatives to act on behalf of the Corporation in processing all necessary registrations, permits, and requirements.”
+
+IN WITNESS WHEREOF, I have hereunto affixed my signature this _____ day of _________, 2026, in ________________, Metro Manila, Philippines.
+
+<br><br>
+<center>________________________________<br>
+<b><span id="sync-sec-name2">[Secretary Name]</span></b><br>
+Corporate Secretary</center>
+            </div>
+        </div>
+    </div>
+
+    <div id="tax" class="page-content">
+        <div class="card">
+            <h3>Tax Computation Breakdown</h3>
+            <div id="tax-content"></div>
+        </div>
+    </div>
+
+    <div id="gis" class="page-content">
+        <div class="card">
+            <h3>GIS Excel Format</h3>
+            <div id="gis-content"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const secPurp = ["To purchase, acquire, own, lease, and sell property...", "To raise capital or borrow money...", "To invest in other companies...", "To establish branch offices...", "To import/export goods...", "To mortgage property...", "To develop similar businesses...", "To act as agent/broker...", "To make guarantees...", "To enter lawful arrangements...", "To perform corporate acts..."];
+
+    function openPage(id, btn) {
+        document.querySelectorAll('.page-content').forEach(p => p.classList.remove('show'));
+        document.getElementById(id).classList.add('show');
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active-nav'));
+        btn.classList.add('active-nav');
+        updateAll();
+    }
+
+    function formatCurrency(input) {
+        let val = input.value.replace(/[^0-9]/g, '');
+        if (val) { input.value = Number(val).toLocaleString(); }
+    }
+
+    function updateSubtypes() {
+        const type = document.getElementById('mainType').value;
+        const sub = document.getElementById('subType');
+        sub.innerHTML = type === "Stock" 
+            ? "<option>Less than 5 incorporators</option><option>5 or more incorporators</option><option>One-Person Corporation</option>"
+            : "<option>Less than 5 incorporators</option><option>5 or more incorporators</option>";
+        checkIncLimit();
+    }
+
+    function checkIncLimit() {
+        const subType = document.getElementById('subType').value;
+        const count = document.querySelectorAll('.inc-box').length;
+        const btn = document.getElementById('addIncBtn');
+        btn.disabled = (subType === "Less than 5 incorporators" && count >= 5);
+    }
+
+    function addInc() {
+        const clone = document.querySelector('.inc-box').cloneNode(true);
+        clone.querySelectorAll('input').forEach(i => i.value = "");
+        document.getElementById('inc-container').appendChild(clone);
+        checkIncLimit();
+        updateAll();
+    }
+
+    function updateAll() {
+        const cName = document.getElementById('cName').value || "[Company Name]";
+        const cAddr = document.getElementById('cAddr').value || "[Address]";
+        const pPurp = document.getElementById('pPurp').value || "N/A";
+        const acs = parseFloat(document.getElementById('acs').value.replace(/,/g, '')) || 0;
+        const sub = parseFloat(document.getElementById('sub').value.replace(/,/g, '')) || 0;
+        const paid = document.getElementById('paid').value || "0";
+
+        // Legal Sync
+        document.getElementById('sync-comp-name').innerText = cName;
+        document.getElementById('sync-comp-addr').innerText = cAddr;
+
+        let incData = "";
+        let gisRows = "";
+        let secName = "[Secretary Name]";
+
+        document.querySelectorAll('.inc-box').forEach(box => {
+            const n = box.querySelector('.inc-name').value || "N/A";
+            const g = box.querySelector('.inc-gen').value;
+            const a = box.querySelector('.inc-addr').value || "N/A";
+            const t = box.querySelector('.inc-tin').value || "N/A";
+            const p = box.querySelector('.inc-pos').value;
+            const s = parseFloat(box.querySelector('.inc-shares').value.replace(/,/g, '')) || 0;
+            const perc = sub > 0 ? ((s/sub)*100).toFixed(2) : 0;
+            
+            if(p === "Corporate Secretary") secName = n;
+            incData += `<tr><td>${n}</td><td>${g}</td><td>${t}</td><td>${p}</td><td>${s.toLocaleString()}</td><td>${perc}%</td></tr>`;
+            gisRows += `<tr><td>${n}</td><td>${a}</td><td>${t}</td><td>${s.toLocaleString()}</td><td>${perc}%</td></tr>`;
+        });
+
+        document.getElementById('sync-sec-name').innerText = secName;
+        document.getElementById('sync-sec-name2').innerText = secName;
+
+        const selectedPurp = Array.from(document.querySelectorAll('.purp-check:checked')).map(c => `<li>${c.dataset.text}</li>`).join('');
+
+        // Summary View
+        document.getElementById('summary-content').innerHTML = `
+            <p><b>Type:</b> ${document.getElementById('mainType').value} (${document.getElementById('subType').value})</p>
+            <p><b>Identity:</b> ${cName} | ${cAddr}</p>
+            <p><b>Primary Purpose:</b> ${pPurp}</p>
+            <p><b>Secondary Purposes:</b> <ul>${selectedPurp || "None"}</ul></p>
+            <p><b>Capital:</b> ACS: ₱${acs.toLocaleString()} | Subscribed: ₱${sub.toLocaleString()} | Paid-up: ₱${paid}</p>
+            <table><tr><th>Name</th><th>Gender</th><th>TIN</th><th>Pos</th><th>Shares</th><th>%</th></tr>${incData}</table>`;
+
+        // Tax View
+        const bir = sub * 0.0075;
+        const secFee = Math.max(2000, acs * 0.002);
+        document.getElementById('tax-content').innerHTML = `
+            <table><tr><th>Agency</th><th>Math</th><th>Total</th></tr>
+            <tr><td>BIR DST</td><td>₱${sub.toLocaleString()} x 0.75%</td><td>₱${bir.toLocaleString()}</td></tr>
+            <tr><td>SEC Fee</td><td>₱${acs.toLocaleString()} x 0.2%</td><td>₱${secFee.toLocaleString()}</td></tr>
+            <tr><td>LGU Estimate</td><td>Standard</td><td>₱5,000.00</td></tr>
+            </table>`;
+
+        // GIS View
+        document.getElementById('gis-content').innerHTML = `
+            <table class="excel-table">
+                <tr class="excel-header"><td colspan="5">STOCKHOLDER INFORMATION</td></tr>
+                <tr class="excel-header"><td>NAME</td><td>ADDRESS</td><td>TIN</td><td>SHARES</td><td>%</td></tr>
+                ${gisRows}
+            </table>`;
+    }
+
+    function downloadLegalPDF() {
+        const element = document.getElementById('legal-canvas');
+        html2pdf().set({ margin: 0, filename: 'STLAF_Legal.pdf', jsPDF: { unit: 'in', format: [8.5, 14], orientation: 'portrait' } }).from(element).save();
+    }
+
+    const pCont = document.getElementById('secPurposesContainer');
+    secPurp.forEach((text, i) => {
+        pCont.innerHTML += `<div class="purpose-row"><div class="purpose-text">${i+1}. ${text}</div><input type="checkbox" class="purp-check" data-text="${text}" onchange="updateAll()" style="width:20px; height:20px;"></div>`;
+    });
+
+    updateSubtypes();
+</script>
+</body>
+</html>
